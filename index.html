@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 学习资源库 · 通往 Harness / Loop 工程师</title>
+<meta name="description" content="面向 agent-harness / loop 工程师的高信噪比 GitHub 学习资源清单：从 harness 工程、从零手写 Agent、LLM 内部机制到 2026 AI 工程师技能栈。">
+<style>
+:root{
+  --bg:#0e0f12; --bg-soft:#15171c; --bg-card:#181b21; --bg-card2:#1d212a;
+  --border:#272b34; --border-soft:#20242c;
+  --fg:#e7e9ee; --fg-dim:#a4abb8; --fg-faint:#737b8a;
+  --accent:#e0975a; --accent-soft:#f0b884; --accent-dim:#3a2c1d;
+  --cyan:#62b6c7; --green:#7fb685; --red:#d98a7a; --purple:#a991d4;
+  --mono:"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --maxw:900px; --sidew:290px;
+}
+[data-theme="light"]{
+  --bg:#faf9f6; --bg-soft:#f1efe9; --bg-card:#ffffff; --bg-card2:#f6f4ee;
+  --border:#e0ddd3; --border-soft:#eae7df;
+  --fg:#23262c; --fg-dim:#555b66; --fg-faint:#8a8f9a;
+  --accent:#bf6e2e; --accent-soft:#a85f24; --accent-dim:#f3e6d6;
+  --cyan:#2c7d8f; --green:#3f8a52; --red:#c0492f; --purple:#6f53a8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--cyan);text-decoration:none}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-soft));z-index:200;transition:width .25s ease-out}
+
+/* layout */
+.layout{display:flex;max-width:1240px;margin:0 auto}
+.sidebar{width:var(--sidew);flex:0 0 var(--sidew);height:100vh;position:sticky;top:0;overflow-y:auto;padding:24px 16px 60px;border-right:1px solid var(--border-soft)}
+.sidebar::-webkit-scrollbar{width:7px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 2px}
+.brand .logo{font-size:22px}
+.brand h1{font-size:15px;margin:0;letter-spacing:.3px;font-weight:800}
+.brand .sub{font-size:11px;color:var(--fg-faint);padding:2px 8px 14px;letter-spacing:.4px}
+
+.prog-box{margin:4px 8px 16px;padding:12px 13px;background:var(--bg-card);border:1px solid var(--border);border-radius:11px}
+.prog-box .lbl{font-size:11px;color:var(--fg-faint);letter-spacing:.5px;text-transform:uppercase;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+.prog-box .lbl b{color:var(--accent-soft);font-size:15px;font-family:var(--mono)}
+.track{height:7px;background:var(--bg-soft);border-radius:6px;margin:9px 0 4px;overflow:hidden}
+.track>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-soft));border-radius:6px;transition:width .3s}
+.reset{font-size:11px;color:var(--fg-faint);background:none;border:none;cursor:pointer;padding:2px 0;margin-top:2px}
+.reset:hover{color:var(--red)}
+
+.toc{list-style:none;margin:0;padding:0}
+.toc a{display:flex;gap:9px;align-items:baseline;padding:6px 10px;border-radius:7px;color:var(--fg-dim);font-size:13px;line-height:1.4;border-left:2px solid transparent;transition:all .12s}
+.toc a:hover{background:var(--bg-soft);color:var(--fg)}
+.toc a.active{background:var(--accent-dim);color:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.toc a .ic{font-size:14px}
+.toc a .ct{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--fg-faint)}
+
+.content{flex:1 1 auto;min-width:0;padding:0 clamp(18px,4vw,56px) 120px}
+.wrap{max-width:var(--maxw);margin:0 auto}
+
+/* hero */
+.hero{padding:64px 0 34px;border-bottom:1px solid var(--border-soft);margin-bottom:8px}
+.eyebrow{color:var(--accent);font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:16px}
+.hero h1{font-size:clamp(28px,4.6vw,44px);line-height:1.14;margin:0 0 18px;letter-spacing:-.5px;font-weight:800}
+.hero h1 .grad{background:linear-gradient(120deg,var(--accent),var(--accent-soft) 55%,var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:16.5px;color:var(--fg-dim);max-width:660px;margin:0 0 12px}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg-card);border:1px solid var(--border);border-radius:100px;padding:5px 13px;font-size:12px;color:var(--fg-dim)}
+.chip b{color:var(--accent-soft);font-weight:600}
+
+/* filter toolbar */
+.toolbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:14px 0;margin:6px 0 8px;background:linear-gradient(var(--bg) 72%,transparent);backdrop-filter:blur(2px)}
+.fbtn{font-family:var(--sans);font-size:12.5px;color:var(--fg-dim);background:var(--bg-card);border:1px solid var(--border);border-radius:100px;padding:6px 13px;cursor:pointer;transition:.12s;white-space:nowrap}
+.fbtn:hover{color:var(--fg);border-color:var(--fg-faint)}
+.fbtn.on{background:var(--accent-dim);color:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.fbtn .n{font-family:var(--mono);font-size:11px;opacity:.7;margin-left:3px}
+.themebtn{margin-left:auto;font-size:15px;background:var(--bg-card);border:1px solid var(--border);border-radius:9px;width:34px;height:32px;cursor:pointer;color:var(--fg-dim)}
+.themebtn:hover{color:var(--accent-soft);border-color:var(--accent)}
+
+/* section */
+section.tier{padding:30px 0 6px;scroll-margin-top:70px}
+.sec-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:6px}
+.sec-head .sicon{font-size:26px;line-height:1;margin-top:2px}
+.sec-head .num{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:3px}
+.sec-head h2{font-size:clamp(21px,3vw,27px);margin:0;line-height:1.2;letter-spacing:-.3px;font-weight:800}
+.sec-head .ssub{color:var(--fg-faint);font-size:13.5px;margin-top:5px;max-width:640px}
+
+/* cards */
+.card{display:grid;grid-template-columns:26px 1fr;gap:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:13px;padding:16px 18px;margin:12px 0;transition:.15s}
+.card:hover{border-color:var(--fg-faint)}
+.card.done{opacity:.62}
+.card.done .c-title a{text-decoration:line-through;text-decoration-color:var(--fg-faint)}
+.chk{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin-top:3px;border:1.5px solid var(--border);border-radius:6px;background:var(--bg-soft);cursor:pointer;position:relative;transition:.12s;flex:0 0 auto}
+.chk:hover{border-color:var(--accent)}
+.chk:checked{background:var(--accent);border-color:var(--accent)}
+.chk:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#0e0f12;font-size:13px;font-weight:800}
+.c-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 10px}
+.c-title a{font-size:16px;font-weight:700;color:var(--fg);border-bottom:1px solid color-mix(in srgb,var(--cyan) 30%,transparent)}
+.c-title a:hover{color:var(--accent-soft);border-bottom-color:var(--accent-soft)}
+.c-title .ext{font-size:11px;color:var(--fg-faint)}
+.badge{font-family:var(--mono);font-size:10.5px;letter-spacing:.4px;padding:2px 8px;border-radius:100px;border:1px solid var(--border);color:var(--fg-dim);background:var(--bg-soft);white-space:nowrap}
+.badge.star{color:var(--accent-soft);border-color:var(--accent-dim)}
+.badge.hot{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,var(--border))}
+.badge.off{color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 40%,var(--border))}
+.c-what{margin:8px 0 0;color:var(--fg-dim);font-size:14px}
+.c-why{margin:8px 0 0;font-size:13px;color:var(--fg)}
+.c-why b{color:var(--accent-soft);font-weight:600}
+.c-why::before{content:"▸ 为什么值得 ";color:var(--accent);font-weight:700;font-size:11px;letter-spacing:.3px}
+details.factors{margin-top:10px;border:1px dashed var(--border);border-radius:9px;background:var(--bg-soft)}
+details.factors summary{cursor:pointer;padding:8px 12px;font-size:12.5px;color:var(--cyan);list-style:none}
+details.factors summary::-webkit-details-marker{display:none}
+details.factors summary::before{content:"▸ ";transition:.2s;display:inline-block}
+details.factors[open] summary::before{transform:rotate(90deg)}
+details.factors ol{margin:0 0 12px;padding:2px 12px 0 34px;font-size:12.5px;color:var(--fg-dim);columns:2;column-gap:22px}
+details.factors li{margin:3px 0;break-inside:avoid}
+
+/* callout */
+.callout{margin:16px 0;padding:14px 16px;border-radius:11px;border:1px solid var(--border);background:var(--bg-card);border-left:3px solid var(--fg-faint)}
+.callout::before{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px}
+.callout p{margin:5px 0;font-size:13.5px;color:var(--fg-dim)}
+.callout.warn{border-left-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg-card))}
+.callout.warn::before{content:"⚠️ 避坑";color:var(--red)}
+.callout.warn code{font-family:var(--mono);font-size:12px;color:var(--red);background:var(--bg-soft);padding:1px 5px;border-radius:4px}
+
+/* path */
+.path{counter-reset:step;margin:18px 0 0;padding:0;list-style:none}
+.path li{position:relative;padding:14px 16px 14px 54px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;margin:10px 0;font-size:14px;color:var(--fg-dim)}
+.path li::before{counter-increment:step;content:counter(step);position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--accent-dim);color:var(--accent-soft);font-family:var(--mono);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.path li b{color:var(--fg)}
+.path li em{color:var(--accent-soft);font-style:normal;font-weight:600}
+
+footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--border-soft);color:var(--fg-faint);font-size:12.5px}
+footer a{color:var(--fg-dim)}
+
+.mobile-only{display:none}
+@media(max-width:880px){
+  .sidebar{display:none}
+  .mobile-only{display:block}
+  .content{padding:0 20px 90px}
+  details.factors ol{columns:1}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">🛠️</span><h1>Agent 学习资源库</h1></div>
+    <div class="sub">通往 Harness / Loop 工程师</div>
+    <div class="prog-box">
+      <div class="lbl"><span>学习进度</span><b><span id="pct">0</span>%</b></div>
+      <div class="track"><span id="track"></span></div>
+      <div class="lbl" style="text-transform:none;letter-spacing:0;margin-top:2px"><span id="pcount" style="color:var(--fg-faint);font-weight:400">0 / 0 已完成</span></div>
+      <button class="reset" id="reset">↺ 重置进度</button>
+    </div>
+    <ul class="toc" id="toc">
+      <li><a href="#t1"><span class="ic">🎯</span>1 · Harness / Loop 工程<span class="ct" data-ct="t1"></span></a></li>
+      <li><a href="#t2"><span class="ic">🔧</span>2 · 从零手写 Agent<span class="ct" data-ct="t2"></span></a></li>
+      <li><a href="#t3"><span class="ic">🧬</span>3 · LLM 内部机制<span class="ct" data-ct="t3"></span></a></li>
+      <li><a href="#t4"><span class="ic">🗺️</span>4 · 2026 技能栈<span class="ct" data-ct="t4"></span></a></li>
+      <li><a href="#t5"><span class="ic">📚</span>5 · 持续追踪清单<span class="ct" data-ct="t5"></span></a></li>
+      <li><a href="#path"><span class="ic">🧭</span>推荐路线</a></li>
+    </ul>
+  </aside>
+
+  <main class="content"><div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Curated GitHub Resources · 2026</div>
+      <h1>学 Agent，走 <span class="grad">Harness / Loop 工程</span> 这条路</h1>
+      <p>一份高信噪比的 GitHub 学习清单。按「对你这条路线的相关度」分层，而不是照搬 star 榜单 —— 那些「2026 roadmap」里有不少是 AI 批量生成的 SEO 水货，本页已剔除并标注。</p>
+      <p style="font-size:14px;color:var(--fg-faint)">✓ 每张卡片可勾选，进度存在本地浏览器　✓ 顶部可按层筛选　✓ 右上角切换深/浅色</p>
+      <div class="meta-row">
+        <span class="chip">🎯 面向 <b>harness / loop 工程师</b></span>
+        <span class="chip"><b>17</b> 个精选资源</span>
+        <span class="chip">🧭 附 <b>5 步</b>学习路线</span>
+      </div>
+    </header>
+
+    <div class="toolbar" id="toolbar">
+      <button class="fbtn on" data-f="all">全部 <span class="n" id="n-all"></span></button>
+      <button class="fbtn" data-f="t1">🎯 主线</button>
+      <button class="fbtn" data-f="t2">🔧 手写</button>
+      <button class="fbtn" data-f="t3">🧬 内部</button>
+      <button class="fbtn" data-f="t4">🗺️ 技能栈</button>
+      <button class="fbtn" data-f="t5">📚 清单</button>
+      <button class="fbtn" data-f="todo">☐ 未完成</button>
+      <button class="themebtn" id="theme" title="切换主题">🌙</button>
+    </div>
+
+    <!-- TIER 1 -->
+    <section class="tier" id="t1" data-tier="t1">
+      <div class="sec-head"><span class="sicon">🎯</span><div>
+        <div class="num">TIER 01 · 最高优先级</div>
+        <h2>Harness / Loop 工程（直接对口）</h2>
+        <div class="ssub">现阶段收益最高的四个。别的都可以往后放 —— 先把这一层吃透。</div>
+      </div></div>
+
+      <div class="card" data-tier="t1" data-id="awesome-harness">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/walkinglabs/awesome-harness-engineering" target="_blank" rel="noopener">walkinglabs/awesome-harness-engineering <span class="ext">↗</span></a><span class="badge star">★ 3.6k</span><span class="badge">主索引</span></div>
+          <p class="c-what">几乎是为这个岗位量身做的清单。分区就是你要建的能力地图：Foundations（OpenAI/Anthropic/LangChain 架构文章）→ Context/Memory/Working State → Guardrails & Safe Autonomy（沙箱、prompt injection、验证环）→ Specs & AGENTS.md → <b style="color:var(--accent-soft)">Evals & Observability</b>（Inspect AI、AgentOps）→ 50+ Benchmarks（SWE-bench、WebArena、OSWorld、Terminal-Bench）→ Runtimes/Harnesses（SWE-agent、Claude Agent SDK）。</p>
+          <p class="c-why">当成你的<b>主索引</b>，逐区打勾。Evals/Observability 和 Benchmarks 这两块最值钱、也最少人练。</p>
+        </div>
+      </div>
+
+      <div class="card" data-tier="t1" data-id="12-factor">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/humanlayer/12-factor-agents" target="_blank" rel="noopener">humanlayer/12-factor-agents <span class="ext">↗</span></a><span class="badge star">★ 24.2k</span><span class="badge">设计原则</span></div>
+          <p class="c-what">生产级 LLM agent 的 12 条原则 —— harness 工程的「宣言」。不是 SDK，是一份设计 / review checklist。</p>
+          <p class="c-why">把 12 条变成你自己的 checklist。<b>Own your context window / Own your control flow / Stateless reducer</b> 直接对口 loop 设计。</p>
+          <details class="factors"><summary>展开 12 条原则</summary><ol>
+            <li>Natural Language → Tool Calls</li><li>Own your prompts</li><li>Own your context window</li><li>Tools are structured outputs</li><li>Unify execution & business state</li><li>Launch / Pause / Resume</li><li>Contact humans with tool calls</li><li>Own your control flow</li><li>Compact errors into context</li><li>Small, focused agents</li><li>Trigger from anywhere</li><li>Stateless reducer</li><li>（彩蛋）Pre-fetch context</li>
+          </ol></details>
+        </div>
+      </div>
+
+      <div class="card" data-tier="t1" data-id="skill-issue">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://www.humanlayer.dev/blog/skill-issue-harness-engineering-for-coding-agents" target="_blank" rel="noopener">HumanLayer · Skill Issue: Harness Engineering <span class="ext">↗</span></a><span class="badge">博客</span></div>
+          <p class="c-what">把「harness engineering」定义为 context engineering 子集的原文 —— 核心是精细管理 coding agent 的上下文窗口。</p>
+          <p class="c-why">你这个岗位的<b>术语与心智模型来源</b>。配合上面两个仓库一起读。</p>
+        </div>
+      </div>
+
+      <div class="card" data-tier="t1" data-id="anthropic-cookbook">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/anthropics/claude-cookbooks/tree/main/patterns/agents" target="_blank" rel="noopener">anthropics/claude-cookbooks · patterns/agents <span class="ext">↗</span></a><span class="badge off">官方</span></div>
+          <p class="c-what">把 workflow 五模式（prompt chaining / routing / parallelization / orchestrator-worker / evaluator-optimizer）和 agent 的边界讲得最干净的一份，有可跑 notebook。配套文章 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building Effective Agents</a>。</p>
+          <p class="c-why"><b>「何时上 agent、何时别上」</b>的判断力来源 —— 大多数任务其实用 workflow 就够。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIER 2 -->
+    <section class="tier" id="t2" data-tier="t2">
+      <div class="sec-head"><span class="sicon">🔧</span><div>
+        <div class="num">TIER 02 · Hands-on</div>
+        <h2>从零手写 Agent</h2>
+        <div class="ssub">「build it yourself」—— 读薄抽象的源码 + 自己搭一遍，是理解 loop 最快的路径。</div>
+      </div></div>
+
+      <div class="card" data-tier="t2" data-id="smolagents">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/huggingface/smolagents" target="_blank" rel="noopener">huggingface/smolagents <span class="ext">↗</span></a><span class="badge hot">活跃</span><span class="badge">~1000 行</span></div>
+          <p class="c-what">核心逻辑约 1000 行、抽象极薄，主打 <b>code-agent</b>（agent 用「写代码」的方式行动，而非被拿来写代码）。支持沙箱执行、模型无关。</p>
+          <p class="c-why">读源码是理解 agent loop 最快的路径之一 —— 抽象少到你能一眼看穿整个循环。</p>
+        </div>
+      </div>
+
+      <div class="card" data-tier="t2" data-id="hf-course">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/huggingface/agents-course" target="_blank" rel="noopener">huggingface/agents-course <span class="ext">↗</span></a><span class="badge off">官方课程</span><span class="badge hot">含中文</span></div>
+          <p class="c-what">系统课程，覆盖 smolagents / LangGraph / LlamaIndex，从第一个 agent 到多智能体。<b>有中文单元</b> <code style="font-family:var(--mono);font-size:12px">units/zh-CN/</code>。</p>
+          <p class="c-why">配 smolagents 一起吃 —— 一个给结构，一个给源码细节。</p>
+        </div>
+      </div>
+
+      <div class="card" data-tier="t2" data-id="pguso">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/pguso/ai-agents-from-scratch" target="_blank" rel="noopener">pguso/ai-agents-from-scratch <span class="ext">↗</span></a><span class="badge">本地 LLM</span><span class="badge">无黑盒</span></div>
+          <p class="c-what">用本地 LLM、无框架无云 API，逐步讲 function calling / memory / ReAct。每个例子配 <code style="font-family:var(--mono);font-size:12px">CONCEPT.md</code> + <code style="font-family:var(--mono);font-size:12px">CODE.md</code>。</p>
+          <p class="c-why">真正「无隐藏逻辑」的入手仓库，适合把机制彻底看透。</p>
+        </div>
+      </div>
+
+      <div class="card" data-tier="t2" data-id="nerdai">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/nerdai/llm-agents-from-scratch" target="_blank" rel="noopener">nerdai/llm-agents-from-scratch <span class="ext">↗</span></a><span class="badge hot">最新协议</span></div>
+          <p class="c-what">从零搭 agent 与多智能体系统，<b>并覆盖 MCP / Skills / A2A</b> 这三个 2026 最新的协议面。</p>
+          <p class="c-why">让你在手写练习里就跟上 MCP / A2A，而不是只停在 ReAct。</p>
+        </div>
+      </div>
+
+      <div class="card" data-tier="t2" data-id="picoagents">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/victordibia/designing-multiagent-systems" target="_blank" rel="noopener">victordibia/designing-multiagent-systems <span class="ext">↗</span></a><span class="badge">多智能体</span></div>
+          <p class="c-what">用自制的 PicoAgents 框架从头教多智能体应用（作者出自微软 AutoGen 团队）。</p>
+          <p class="c-why">多智能体协作的<b>第一性原理</b>版本 —— 先看透，再决定要不要上重框架。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIER 3 -->
+    <section class="tier" id="t3" data-tier="t3">
+      <div class="sec-head"><span class="sicon">🧬</span><div>
+        <div class="num">TIER 03 · 下沉</div>
+        <h2>LLM 内部机制</h2>
+        <div class="ssub">想把「直觉」落到代码时再看 —— 把 KV Cache、attention 这些从概念变成你亲手写过的东西。</div>
+      </div></div>
+
+      <div class="card" data-tier="t3" data-id="llms-from-scratch">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/rasbt/LLMs-from-scratch" target="_blank" rel="noopener">rasbt/LLMs-from-scratch <span class="ext">↗</span></a><span class="badge star">经典教材</span></div>
+          <p class="c-what">Sebastian Raschka 用 PyTorch 一步步实现一个 GPT，从 tokenizer 到预训练到微调，配套同名书。</p>
+          <p class="c-why">公认的黄金教材。你已经懂 KV Cache 等概念，这本帮你把直觉<b>落到可运行的代码</b>。</p>
+        </div>
+      </div>
+
+      <div class="card" data-tier="t3" data-id="karpathy">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">karpathy/nanoGPT + Zero-to-Hero <span class="ext">↗</span></a><span class="badge star">经典</span></div>
+          <p class="c-what">最小可训练 GPT（nanoGPT）+ Andrej Karpathy 的「<a href="https://karpathy.ai/zero-to-hero.html" target="_blank" rel="noopener">Neural Networks: Zero to Hero</a>」视频系列。</p>
+          <p class="c-why">与上一条互补：视频讲清直觉 + 代码给到最小实现。反向传播到 GPT 一条线打通。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIER 4 -->
+    <section class="tier" id="t4" data-tier="t4">
+      <div class="sec-head"><span class="sicon">🗺️</span><div>
+        <div class="num">TIER 04 · 体系</div>
+        <h2>2026 AI 工程师技能栈</h2>
+        <div class="ssub">系统性参考 —— 用来查漏补缺、校准全局，不是主线。</div>
+      </div></div>
+
+      <div class="card" data-tier="t4" data-id="aie-book">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/chiphuyen/aie-book" target="_blank" rel="noopener">chiphuyen/aie-book <span class="ext">↗</span></a><span class="badge star">权威</span></div>
+          <p class="c-what">Chip Huyen《AI Engineering》(2025) 配套仓库。<code style="font-family:var(--mono);font-size:12px">resources.md</code> 按章节组织：Planning / Foundation Models / <b>Evaluation</b> / Prompt Eng / <b>RAG & Agents</b> / Finetuning / Dataset Eng / <b>Inference Optimization</b> / Architecture & Feedback，跟踪 1000+ 仓库、1200+ 引用。</p>
+          <p class="c-why">「技能栈」这个问题的<b>最佳单一答案</b>。偏体系与判断，不是 code tutorial。</p>
+        </div>
+      </div>
+
+      <div class="card" data-tier="t4" data-id="ai-cookbook">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/daveebbelaar/ai-cookbook/blob/main/roadmaps/ai-engineer-2026.md" target="_blank" rel="noopener">daveebbelaar/ai-cookbook · ai-engineer-2026 <span class="ext">↗</span></a><span class="badge">落地向</span></div>
+          <p class="c-what">实操技术栈路线：FastAPI / Redis / Postgres / OpenAI + Anthropic + Gemini SDK / Docker，强调 async、结构化输出、RAG、部署。</p>
+          <p class="c-why">工程落地清单 —— 把「会调 API」升级成「能上生产」。</p>
+        </div>
+      </div>
+
+      <div class="card" data-tier="t4" data-id="roadmap-sh">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://roadmap.sh/ai-engineer" target="_blank" rel="noopener">roadmap.sh/ai-engineer <span class="ext">↗</span></a><span class="badge">可视化</span></div>
+          <p class="c-what">社区维护的交互式 AI Engineer 路线图，节点可展开成资源。</p>
+          <p class="c-why">查漏补缺用，快速看清自己缺哪块。<b>不当主线</b>。</p>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <p>搜索里那批 <code>Ultimate-AI-Engineer-Roadmap-2026</code>、<code>ai-engineer-roadmap-2026 (atryx)</code>、<code>awesome-ai-agents-2026</code> 这类「2026」新仓库，多数是 AI 批量生成的 SEO 内容：star 虚高、更新即弃、内容空泛。别和上面 Chip Huyen 那种放同一档，本页已刻意剔除。</p>
+      </div>
+    </section>
+
+    <!-- TIER 5 -->
+    <section class="tier" id="t5" data-tier="t5">
+      <div class="sec-head"><span class="sicon">📚</span><div>
+        <div class="num">TIER 05 · 订阅式发现</div>
+        <h2>持续追踪清单</h2>
+        <div class="ssub">不用现在读完 —— 收藏，定期回来扫新东西。</div>
+      </div></div>
+
+      <div class="card" data-tier="t5" data-id="awesome-llm-powered">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/hyp1231/awesome-llm-powered-agent" target="_blank" rel="noopener">hyp1231/awesome-llm-powered-agent <span class="ext">↗</span></a><span class="badge">学术</span></div>
+          <p class="c-what">偏学术的清单：papers / repos / blogs，紧跟 agent 前沿研究。</p>
+          <p class="c-why">跟论文前沿用 —— 想做 0→1 研究时的弹药库。</p>
+        </div>
+      </div>
+
+      <div class="card" data-tier="t5" data-id="awesome-agents">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/kyrolabs/awesome-agents" target="_blank" rel="noopener">kyrolabs/awesome-agents <span class="ext">↗</span></a><span class="badge">全景</span></div>
+          <p class="c-what">框架 / 工具全景清单，覆盖 MetaGPT、CrewAI、Swarm 等。</p>
+          <p class="c-why">广度扫描用 —— 快速知道「有哪些轮子」。</p>
+        </div>
+      </div>
+
+      <div class="card" data-tier="t5" data-id="awesome-ai-agents">
+        <input type="checkbox" class="chk">
+        <div>
+          <div class="c-title"><a href="https://github.com/slavakurilyak/awesome-ai-agents" target="_blank" rel="noopener">slavakurilyak/awesome-ai-agents <span class="ext">↗</span></a><span class="badge">300+</span></div>
+          <p class="c-what">300+ agentic AI 资源的清单，广度补充。</p>
+          <p class="c-why">和上一条互补，覆盖更全的项目与工具。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATH -->
+    <section class="tier" id="path">
+      <div class="sec-head"><span class="sicon">🧭</span><div>
+        <div class="num">RECOMMENDED PATH</div>
+        <h2>我给你的推荐路线</h2>
+        <div class="ssub">不是让你全看 —— 按这个顺序把「看过」变成「会做」。</div>
+      </div></div>
+      <ol class="path">
+        <li><b>建索引。</b><em>awesome-harness-engineering</em> 过一遍分区，标出你薄弱的 —— 大概率是 Evals/Observability 和 Benchmarks，这两块最值钱、也最少人练。</li>
+        <li><b>定框架判断力。</b>读 <em>12-factor-agents</em> + Anthropic <em>patterns/agents</em>，把 12 条 + workflow 五模式变成你自己的设计 checklist。</li>
+        <li><b>拆源码。</b>精读 <em>smolagents</em>（约 1000 行看懂一个真 loop），再对照你已经在做的 Claude Code teardown。</li>
+        <li><b>补短板。</b>拿 <em>aie-book/resources.md</em> 按章节定点补，尤其 eval 方法论与 inference 优化。</li>
+        <li><b>动手产出。</b>挑一个 benchmark（SWE-bench mini / Terminal-Bench），给你自己写的 harness 跑分 —— 这是把「看过」变成「会做」的关键动作。</li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>精选自 2026 年 8 月的检索结果，两处关键仓库（awesome-harness-engineering、12-factor-agents）的 star 与结构已核实。star 数为快照，会变化。</p>
+      <p style="margin-top:6px">进度仅保存在你当前浏览器的 localStorage，不上传任何地方。 · 用 ❤️ 与 Claude Code 整理。</p>
+    </footer>
+  </div></main>
+</div>
+
+<script>
+(function(){
+  var KEY='alh-done-v1', THEME='alh-theme';
+  var cards=[].slice.call(document.querySelectorAll('.card[data-id]'));
+  var done={};
+  try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){done={}}
+
+  // theme
+  var tb=document.getElementById('theme');
+  function applyTheme(t){
+    if(t==='light'){document.documentElement.setAttribute('data-theme','light');tb.textContent='☀️';}
+    else{document.documentElement.removeAttribute('data-theme');tb.textContent='🌙';}
+  }
+  applyTheme(localStorage.getItem(THEME)||'dark');
+  tb.addEventListener('click',function(){
+    var cur=localStorage.getItem(THEME)==='light'?'dark':'light';
+    localStorage.setItem(THEME,cur);applyTheme(cur);
+  });
+
+  // progress
+  var pct=document.getElementById('pct'),track=document.getElementById('track'),pcount=document.getElementById('pcount');
+  function tierCount(){
+    var m={};cards.forEach(function(c){var t=c.dataset.tier;m[t]=m[t]||[0,0];m[t][1]++;if(done[c.dataset.id])m[t][0]++;});
+    document.querySelectorAll('.ct').forEach(function(el){
+      var t=el.dataset.ct,v=m[t]||[0,0];el.textContent=v[0]+'/'+v[1];
+    });
+  }
+  function render(){
+    var total=cards.length,n=0;
+    cards.forEach(function(c){
+      var d=!!done[c.dataset.id];
+      c.classList.toggle('done',d);
+      c.querySelector('.chk').checked=d;
+      if(d)n++;
+    });
+    var p=total?Math.round(n/total*100):0;
+    pct.textContent=p;track.style.width=p+'%';
+    pcount.textContent=n+' / '+total+' 已完成';
+    tierCount();
+  }
+  cards.forEach(function(c){
+    c.querySelector('.chk').addEventListener('change',function(e){
+      if(e.target.checked)done[c.dataset.id]=1;else delete done[c.dataset.id];
+      localStorage.setItem(KEY,JSON.stringify(done));
+      render();applyFilter();
+    });
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    if(confirm('重置所有勾选进度？')){done={};localStorage.removeItem(KEY);render();applyFilter();}
+  });
+
+  // filter
+  var curF='all';
+  function applyFilter(){
+    cards.forEach(function(c){
+      var show = curF==='all' ? true
+               : curF==='todo' ? !done[c.dataset.id]
+               : c.dataset.tier===curF;
+      c.style.display=show?'':'none';
+    });
+    document.querySelectorAll('section.tier').forEach(function(s){
+      if(!s.dataset.tier)return; // keep path section
+      var any=s.querySelector('.card:not([style*="display: none"])');
+      s.style.display=(curF==='all'||curF===s.dataset.tier||((curF==='todo')&&any))?'':'none';
+    });
+  }
+  document.querySelectorAll('.fbtn').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.fbtn').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');curF=b.dataset.f;applyFilter();
+    });
+  });
+  document.getElementById('n-all').textContent=cards.length;
+
+  // scrollspy
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+  var obs=new IntersectionObserver(function(ents){
+    ents.forEach(function(en){
+      if(en.isIntersecting){
+        links.forEach(function(l){l.classList.toggle('active',l.getAttribute('href')==='#'+en.target.id)});
+      }
+    });
+  },{rootMargin:'-20% 0px -70% 0px'});
+  secs.forEach(function(s){obs.observe(s)});
+
+  // top bar = scroll progress
+  var bar=document.getElementById('bar');
+  window.addEventListener('scroll',function(){
+    var h=document.documentElement,st=h.scrollTop||document.body.scrollTop;
+    var sh=(h.scrollHeight-h.clientHeight)||1;
+    bar.style.width=(st/sh*100)+'%';
+  },{passive:true});
+
+  render();
+})();
+</script>
+</body>
+</html>
